@@ -1,6 +1,6 @@
 import requests
 import pandas as pd
-from datetime import datetime
+from datetime import datetime, timedelta
 import pyodbc
 
 def buscar_serie(codigo, data_inicial, data_final):
@@ -12,10 +12,20 @@ def buscar_serie(codigo, data_inicial, data_final):
     }
 
     resposta = requests.get(url, params=params, timeout=30)
+
+    # Período sem dados (ex.: fim de semana no dólar): a API responde 404
+    if resposta.status_code == 404 and 'Value(s) not found' in resposta.text:
+        return pd.DataFrame(columns=['data', 'valor', 'codigo_serie'])
+
     resposta.raise_for_status()
     if not resposta.text.strip():
         raise ValueError(f'Série {codigo} ({data_inicial} a {data_final}): resposta vazia')
-    df = pd.DataFrame(resposta.json())
+
+    dados = resposta.json()
+    if not dados:
+        return pd.DataFrame(columns=['data', 'valor', 'codigo_serie'])
+    df = pd.DataFrame(dados)
+
     df['data'] = pd.to_datetime(df['data'], format='%d/%m/%Y')
     df['valor'] = pd.to_numeric(df['valor'])
     df['codigo_serie'] = codigo
@@ -54,20 +64,15 @@ def carregar_fatos(conexao, df):
 
     return len(linhas)
 
+def ultima_data(conexao, codigo):
+    cursor = conexao.cursor()
+    sql = 'SELECT MAX(data) FROM Fato_Indicador WHERE codigo_serie = ?'
+    cursor.execute(sql, codigo)
+    resultado = cursor.fetchone()[0]
+    cursor.close()
+    return resultado
 
-series = {1: 'dolar_venda', 432: 'selic_meta', 433: 'ipca_mensal'}
-data_inicial = '01/01/2010'
-data_final = '18/12/2026'
-
-lista_dfs = []
-
-for codigo in series:
-    for inicio, fim in gerar_janelas(data_inicial, data_final) :
-        dados = buscar_serie(codigo, inicio, fim)
-        lista_dfs.append(dados)
-
-df_final = pd.concat(lista_dfs, ignore_index=True)  
-
+# abrir a conexao com o banco
 conexao = pyodbc.connect(
     'DRIVER={ODBC Driver 18 for SQL Server};'
     'SERVER=localhost;'
@@ -75,9 +80,41 @@ conexao = pyodbc.connect(
     'Trusted_Connection=yes;'
     'TrustServerCertificate=yes;'
 )
-total = carregar_fatos(conexao, df_final)
-print(f'{total} linhas carregadas')
+# data inicial padrão
+DATA_INICIAL = '01/01/2010'
+
+# fim = recebe a data atual
+data_final = datetime.today().strftime('%d/%m/%Y')
+
+# para cada serie:
+series = [1, 432, 433] # dólar venda, Selic meta, IPCA
+
+for codigo in series:
+    # consultar no banco a ultima data 
+    ultima = ultima_data(conexao, codigo)
+    # se a data estiver vazia, o inicio recebe o valor padrão
+    if ultima is None:
+        data_inicio = DATA_INICIAL
+    # senão o inicio = a ultima data registrada + 1
+    else: 
+        data_inicio = (ultima + timedelta(days=1)).strftime('%d/%m/%Y')
+    # gera as janelas
+    # para cada janela:
+    for inicio, fim in gerar_janelas(data_inicio, data_final):
+        # realiza a consulta
+        dados = buscar_serie(codigo, inicio, fim)
+
+        # A API pode devolver registros já gravados (ex.: série mensal); mantém só os novos
+        if ultima is not None:
+            dados = dados[dados['data'] > pd.Timestamp(ultima)]
+
+        if dados.empty:
+            print(f'Série: {codigo} | {inicio} a {fim} | sem dados')
+            continue
+        # insere os dados
+        total = carregar_fatos(conexao, dados)
+        print(f'Série: {codigo} | {inicio} a {fim} | linhas: {total}')
+
+# encerrar conexão
 conexao.close()
 
-df_final.to_csv('dados/bruto.csv', index=False)
-df_final = pd.read_csv('dados/bruto.csv', parse_dates=['data'])
