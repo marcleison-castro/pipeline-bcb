@@ -2,6 +2,7 @@ import requests
 import pandas as pd
 from datetime import datetime, timedelta
 import pyodbc
+import time
 
 def buscar_serie(codigo, data_inicial, data_final):
     url = f'https://api.bcb.gov.br/dados/serie/bcdata.sgs.{codigo}/dados'
@@ -10,26 +11,39 @@ def buscar_serie(codigo, data_inicial, data_final):
         'dataInicial': data_inicial,
         'dataFinal': data_final
     }
+    for tentativa in range(1, 6):
+        try:
+            resposta = requests.get(url, params=params, timeout=30)
+        except (requests.exceptions.Timeout, requests.exceptions.ConnectionError) as erro:
+            print(f'Série {codigo}, ({data_inicial} a {data_final}) falhou na tentativa:{tentativa}, ERRO:{erro}')
+            segundos = 2 ** tentativa
+            if tentativa < 5:
+                time.sleep(segundos)
+            continue
 
-    resposta = requests.get(url, params=params, timeout=30)
+        # Período sem dados (ex.: fim de semana no dólar): a API responde 404
+        if resposta.status_code == 404 and 'Value(s) not found' in resposta.text:
+            return pd.DataFrame(columns=['data', 'valor', 'codigo_serie'])
 
-    # Período sem dados (ex.: fim de semana no dólar): a API responde 404
-    if resposta.status_code == 404 and 'Value(s) not found' in resposta.text:
-        return pd.DataFrame(columns=['data', 'valor', 'codigo_serie'])
+        if resposta.status_code >= 500 or not resposta.text.strip():
+            print(f'Série {codigo}, ({data_inicial} a {data_final}) falhou na tentativa:{tentativa}, ERRO:{resposta.status_code}')
+            segundos = 2 ** tentativa
+            if tentativa < 5:
+                time.sleep(segundos)
+            continue
 
-    resposta.raise_for_status()
-    if not resposta.text.strip():
-        raise ValueError(f'Série {codigo} ({data_inicial} a {data_final}): resposta vazia')
+        resposta.raise_for_status()
 
-    dados = resposta.json()
-    if not dados:
-        return pd.DataFrame(columns=['data', 'valor', 'codigo_serie'])
-    df = pd.DataFrame(dados)
+        dados = resposta.json()
+        if not dados:
+            return pd.DataFrame(columns=['data', 'valor', 'codigo_serie'])
+        df = pd.DataFrame(dados)
 
-    df['data'] = pd.to_datetime(df['data'], format='%d/%m/%Y')
-    df['valor'] = pd.to_numeric(df['valor'])
-    df['codigo_serie'] = codigo
-    return df
+        df['data'] = pd.to_datetime(df['data'], format='%d/%m/%Y')
+        df['valor'] = pd.to_numeric(df['valor'])
+        df['codigo_serie'] = codigo
+        return df
+    raise RuntimeError(f'As tentativas se esgotaram, série:{codigo}, janela:{data_inicial} a {data_final}.')
 
 def gerar_janelas(data_inicial, data_final, anos=10):
     inicio = pd.to_datetime(data_inicial, format='%d/%m/%Y')
@@ -117,4 +131,3 @@ for codigo in series:
 
 # encerrar conexão
 conexao.close()
-
