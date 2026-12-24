@@ -56,5 +56,8 @@ try:
             total = carregar_fatos(conexao, dados)
             logging.info(f'Série: {codigo} | {inicio} a {fim} | linhas: {total}')
     logging.info('Pipeline finalizado.')
+except Exception:
+    logging.exception('Falha na execução do código.')
+    raise
 finally:
     conexao.close()
