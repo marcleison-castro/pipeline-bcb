@@ -3,6 +3,7 @@
 import pandas as pd
 import time
 import requests
+import logging
 
 def buscar_serie(codigo, data_inicial, data_final):
     """Busca uma série do SGS no período informado e devolve um DataFrame.
@@ -25,7 +26,7 @@ def buscar_serie(codigo, data_inicial, data_final):
             # Sem timeout, a requisição pode ficar esperando para sempre
             resposta = requests.get(url, params=params, timeout=30)
         except (requests.exceptions.Timeout, requests.exceptions.ConnectionError) as erro:
-            print(f'Série {codigo}, ({data_inicial} a {data_final}) falhou na tentativa:{tentativa}, ERRO:{erro}')
+            logging.warning(f'Série {codigo}, ({data_inicial} a {data_final}) falhou na tentativa:{tentativa}, ERRO:{erro}')
             segundos = 2 ** tentativa
             if tentativa < 5:
                 time.sleep(segundos)
@@ -38,7 +39,7 @@ def buscar_serie(codigo, data_inicial, data_final):
 
         # Erro do servidor ou resposta 200 sem conteúdo: falhas passageiras, mesma reação do except
         if resposta.status_code >= 500 or not resposta.text.strip():
-            print(f'Série {codigo}, ({data_inicial} a {data_final}) falhou na tentativa:{tentativa}, ERRO:{resposta.status_code}')
+            logging.warning(f'Série {codigo}, ({data_inicial} a {data_final}) falhou na tentativa:{tentativa}, ERRO:{resposta.status_code}')
             segundos = 2 ** tentativa
             if tentativa < 5:
                 time.sleep(segundos)

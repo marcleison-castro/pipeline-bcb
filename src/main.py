@@ -8,10 +8,23 @@ from datetime import datetime, timedelta
 from api_bcb import buscar_serie, gerar_janelas
 from banco import conectar_banco, carregar_fatos, ultima_data
 from config import SERIES, DATA_INICIAL
+import logging
+from pathlib import Path
+
+PASTA_LOG = Path(__file__).parent.parent / 'logs'
+PASTA_LOG.mkdir(exist_ok=True) # Cria a pasta; se já existir, não faz nada
+
+logging.basicConfig(
+    filename=PASTA_LOG / 'pipeline.log',            # Onde gravar
+    level=logging.INFO,                             # grava INFO, WARNING e ERROR   
+    format='%(asctime)s %(levelname)s %(message)s', # data e hora, nível, mensagem 
+    encoding='utf-8',                               # para os acentos
+)
 
 # Calculada a cada execução, por isso fica aqui e não no config
 data_final = datetime.today().strftime('%d/%m/%Y')
 
+logging.info('Pipeline iniciado.')
 conexao = conectar_banco()
 
 # O finally garante que a conexão feche mesmo se a API falhar no meio da carga
@@ -35,12 +48,13 @@ try:
                 dados = dados[dados['data'] > pd.Timestamp(ultima)]
 
             if dados.empty:
-                print(f'Série: {codigo} | {inicio} a {fim} | sem dados')
+                logging.info(f'Série: {codigo} | {inicio} a {fim} | sem dados')
                 continue
 
             # Grava a cada janela, com commit próprio. Como as janelas são cronológicas,
             # uma falha no meio deixa gravado um trecho contínuo, e a próxima execução retoma dali.
             total = carregar_fatos(conexao, dados)
-            print(f'Série: {codigo} | {inicio} a {fim} | linhas: {total}')
+            logging.info(f'Série: {codigo} | {inicio} a {fim} | linhas: {total}')
+    logging.info('Pipeline finalizado.')
 finally:
     conexao.close()

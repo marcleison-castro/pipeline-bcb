@@ -9,3 +9,6 @@ __pycache__/
 
 # Dados baixados da API
 dados/
+
+# pasta logs
+logs/
