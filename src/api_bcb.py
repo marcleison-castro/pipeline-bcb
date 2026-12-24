@@ -1,8 +1,6 @@
-import requests
 import pandas as pd
-from datetime import datetime, timedelta
-import pyodbc
 import time
+import requests
 
 def buscar_serie(codigo, data_inicial, data_final):
     url = f'https://api.bcb.gov.br/dados/serie/bcdata.sgs.{codigo}/dados'
@@ -60,74 +58,3 @@ def gerar_janelas(data_inicial, data_final, anos=10):
         inicio = fim_janela + pd.Timedelta(days=1)
 
     return janelas
-
-def carregar_fatos(conexao, df):
-    cursor = conexao.cursor()
-    cursor.fast_executemany = True
-
-    sql = 'INSERT INTO Fato_Indicador (data, codigo_serie, valor) VALUES (?, ?, ?)'
-
-    linhas = [
-        (linha.data.date(), int(linha.codigo_serie), float(linha.valor))
-        for linha in df.itertuples(index=False)
-    ]
-
-    cursor.executemany(sql, linhas)
-    conexao.commit()
-    cursor.close()
-
-    return len(linhas)
-
-def ultima_data(conexao, codigo):
-    cursor = conexao.cursor()
-    sql = 'SELECT MAX(data) FROM Fato_Indicador WHERE codigo_serie = ?'
-    cursor.execute(sql, codigo)
-    resultado = cursor.fetchone()[0]
-    cursor.close()
-    return resultado
-
-# abrir a conexao com o banco
-conexao = pyodbc.connect(
-    'DRIVER={ODBC Driver 18 for SQL Server};'
-    'SERVER=localhost;'
-    'DATABASE=PipelineBCB;'
-    'Trusted_Connection=yes;'
-    'TrustServerCertificate=yes;'
-)
-# data inicial padrão
-DATA_INICIAL = '01/01/2010'
-
-# fim = recebe a data atual
-data_final = datetime.today().strftime('%d/%m/%Y')
-
-# para cada serie:
-series = [1, 432, 433] # dólar venda, Selic meta, IPCA
-
-for codigo in series:
-    # consultar no banco a ultima data 
-    ultima = ultima_data(conexao, codigo)
-    # se a data estiver vazia, o inicio recebe o valor padrão
-    if ultima is None:
-        data_inicio = DATA_INICIAL
-    # senão o inicio = a ultima data registrada + 1
-    else: 
-        data_inicio = (ultima + timedelta(days=1)).strftime('%d/%m/%Y')
-    # gera as janelas
-    # para cada janela:
-    for inicio, fim in gerar_janelas(data_inicio, data_final):
-        # realiza a consulta
-        dados = buscar_serie(codigo, inicio, fim)
-
-        # A API pode devolver registros já gravados (ex.: série mensal); mantém só os novos
-        if ultima is not None:
-            dados = dados[dados['data'] > pd.Timestamp(ultima)]
-
-        if dados.empty:
-            print(f'Série: {codigo} | {inicio} a {fim} | sem dados')
-            continue
-        # insere os dados
-        total = carregar_fatos(conexao, dados)
-        print(f'Série: {codigo} | {inicio} a {fim} | linhas: {total}')
-
-# encerrar conexão
-conexao.close()
