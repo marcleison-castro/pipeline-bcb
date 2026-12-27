@@ -1,3 +1,4 @@
+CREATE OR ALTER VIEW vw_Indicadores_Mensal AS
 WITH dolar_base AS (
 SELECT
 	DATEFROMPARTS(YEAR(data), MONTH(data), 1) as mes,
@@ -37,7 +38,10 @@ ipca_mensal AS (
 SELECT
 	DATEFROMPARTS(YEAR(data), MONTH(data), 1) AS mes,
 	valor as ipca_mensal,
-	(EXP(SUM(LOG(1 + valor / 100)) OVER (ORDER BY data ROWS BETWEEN 11 PRECEDING AND CURRENT ROW)) - 1) * 100 AS ipca_12m
+	CASE
+		WHEN COUNT(*) OVER (ORDER BY data ROWS BETWEEN 11 PRECEDING AND CURRENT ROW) = 12
+		THEN (EXP(SUM(LOG(1 + valor / 100)) OVER (ORDER BY data ROWS BETWEEN 11 PRECEDING AND CURRENT ROW)) - 1) * 100 
+	END AS ipca_12m
 FROM 
 	Fato_Indicador
 WHERE codigo_serie = 433
@@ -48,6 +52,8 @@ SELECT
 	dm.dolar_fechamento, 
 	sm.selic_meta, 
 	im.ipca_mensal,
+	im.ipca_12m,
+	((1 + sm.selic_meta / 100) / (1 + im.ipca_12m / 100) - 1) * 100 AS juro_real,
 	(CASE WHEN dm.mes < DATEFROMPARTS(YEAR(GETDATE()), MONTH(GETDATE()), 1)  THEN 1 ELSE 0 END) AS mes_fechado
 FROM 
 	dolar_mensal dm
