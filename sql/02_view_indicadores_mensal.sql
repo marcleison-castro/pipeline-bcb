@@ -42,7 +42,7 @@ SELECT
 	MAX(CASE WHEN rn = 1 THEN valor END) as selic_meta
 FROM selic_base
 GROUP BY mes
-),
+),	
 -- IPCA do mês e acumulado em 12 meses (juros compostos, calculados com LOG e EXP)
 ipca_mensal AS (
 SELECT
