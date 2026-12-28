@@ -12,3 +12,6 @@ dados/
 
 # pasta logs
 logs/
+
+# Configurações locais do Power BI Desktop
+**/.pbi/localSettings.json
