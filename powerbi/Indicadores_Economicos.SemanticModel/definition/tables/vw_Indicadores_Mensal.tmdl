@@ -1,0 +1,99 @@
+table vw_Indicadores_Mensal
+	lineageTag: 4a3f2c5b-35af-45f4-8734-f74d9950f759
+
+	column mes
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: ef070303-5ba9-457b-8346-978314b59fc4
+		summarizeBy: none
+		sourceColumn: mes
+
+		variation Variação
+			isDefault
+			relationship: 8642f662-7af4-46c2-a796-b63ca24f52bc
+			defaultHierarchy: LocalDateTable_2514cb31-55b5-4900-b64b-2c9e2224a7c8.'Hierarquia de datas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column dolar_medio
+		dataType: double
+		lineageTag: 79464a6b-0c3b-4f09-984f-eadacf14519b
+		summarizeBy: sum
+		sourceColumn: dolar_medio
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column dolar_fechamento
+		dataType: double
+		lineageTag: 641929c1-9351-401f-9ea1-7db880fb001d
+		summarizeBy: sum
+		sourceColumn: dolar_fechamento
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column selic_meta
+		dataType: double
+		lineageTag: 87cf1d59-8054-4fd1-bd75-8a7eabb9f305
+		summarizeBy: sum
+		sourceColumn: selic_meta
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ipca_mensal
+		dataType: double
+		lineageTag: fe5181d1-7bc0-4b49-89f7-afe61e73ee40
+		summarizeBy: sum
+		sourceColumn: ipca_mensal
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ipca_12m
+		dataType: double
+		lineageTag: ce9af470-62aa-40c1-913a-bdf8212ddb6d
+		summarizeBy: sum
+		sourceColumn: ipca_12m
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column juro_real
+		dataType: double
+		lineageTag: 2fb2b0b8-79c1-4454-9b34-d93f7067e23a
+		summarizeBy: sum
+		sourceColumn: juro_real
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column mes_fechado
+		dataType: int64
+		formatString: 0
+		lineageTag: acae1f2d-9b56-4fb7-8525-94a3c9ee65ff
+		summarizeBy: sum
+		sourceColumn: mes_fechado
+
+		annotation SummarizationSetBy = Automatic
+
+	partition vw_Indicadores_Mensal = m
+		mode: import
+		source =
+				let
+				  Origem = Sql.Database("localhost", "PipelineBCB"),
+				  #"Navegação 1" = Origem{[Schema = "dbo", Item = "vw_Indicadores_Mensal"]}[Data]
+				in
+				  #"Navegação 1"
+
+	annotation PBI_ResultType = Table
+

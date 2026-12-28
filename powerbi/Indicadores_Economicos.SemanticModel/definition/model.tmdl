@@ -1,0 +1,21 @@
+model Model
+	culture: pt-BR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: pt-BR
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["vw_Indicadores_Mensal"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table vw_Indicadores_Mensal
+ref table DateTableTemplate_f755891a-82a3-484e-8382-d05e0ddf9cdb
+ref table LocalDateTable_2514cb31-55b5-4900-b64b-2c9e2224a7c8
+
+ref cultureInfo pt-BR
+

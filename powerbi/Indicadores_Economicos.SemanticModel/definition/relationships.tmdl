@@ -1,0 +1,5 @@
+relationship 8642f662-7af4-46c2-a796-b63ca24f52bc
+	joinOnDateBehavior: datePartOnly
+	fromColumn: vw_Indicadores_Mensal.mes
+	toColumn: LocalDateTable_2514cb31-55b5-4900-b64b-2c9e2224a7c8.Date
+
