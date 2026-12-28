@@ -14,10 +14,21 @@ table _Medidas
 		lineageTag: 09bf7faa-dd4d-5cd3-8d95-ef381614d91d
 
 	/// Mês de referência em texto, sempre em português, para identificar o mês no cartão.
-	measure 'Rótulo Mês Ref' =
-			FORMAT([Mês Ref], "mmm/yyyy", "pt-BR")
+	measure 'Rótulo Mês Ref' = FORMAT([Mês Ref], "mmm/yyyy", "pt-BR")
 		displayFolder: Referência
 		lineageTag: ab26886e-ebf2-5117-9167-5134c5233566
+
+	/// Texto que nomeia o mês de comparação (12 meses antes) no rodapé dos cartões.
+	measure 'Rótulo Comparação' = "Em relação a " & FORMAT(EDATE([Mês Ref], -12), "mmm/yyyy", "pt-BR")
+		displayFolder: Referência
+		lineageTag: f1060773-173e-5de3-8ceb-1fff979987d0
+
+	/// Mês de referência dos cartões de IPCA e juro real. Avisa quando o mês já fechou, mas o IPCA dele ainda não está na view.
+	measure 'Subtítulo Cartão IPCA' =
+			[Rótulo Mês Ref]
+				& IF(ISBLANK([IPCA 12m]), " (IPCA ainda não divulgado)")
+		displayFolder: Referência
+		lineageTag: caad3c53-a8ad-5b12-8e2c-595244764b81
 
 	/// Dólar do último dia útil do mês de referência. SELECTEDVALUE lê uma única linha e evita somar meses.
 	measure 'Dólar Fechamento' =
@@ -28,7 +39,7 @@ table _Medidas
 					REMOVEFILTERS(vw_Indicadores_Mensal),
 					vw_Indicadores_Mensal[mes] = MesAlvo
 				)
-		formatString: """R$ ""#,##0.00"
+		formatString: "R$ "#,##0.00
 		displayFolder: Cartões
 		lineageTag: abb16065-90bc-5d8a-9299-b9c62cd234c2
 
@@ -47,7 +58,7 @@ table _Medidas
 					NOT ISBLANK(Atual) && NOT ISBLANK(Anterior),
 					DIVIDE(Atual - Anterior, Anterior)
 				)
-		formatString: """▲ ""0.00%;""▼ ""0.00%;0.00%"
+		formatString: "▲ "0.00%;"▼ "0.00%;0.00%
 		displayFolder: Cartões
 		lineageTag: 45986d83-82ee-5a37-8ff3-99b9a1607c09
 
@@ -60,7 +71,7 @@ table _Medidas
 					REMOVEFILTERS(vw_Indicadores_Mensal),
 					vw_Indicadores_Mensal[mes] = MesAlvo
 				)
-		formatString: "0.00""%"""
+		formatString: 0.00"%"
 		displayFolder: Cartões
 		lineageTag: 089656f2-dce8-5b51-a0c4-976efe030123
 
@@ -92,7 +103,7 @@ table _Medidas
 					REMOVEFILTERS(vw_Indicadores_Mensal),
 					vw_Indicadores_Mensal[mes] = MesAlvo
 				)
-		formatString: "0.00""%"""
+		formatString: 0.00"%"
 		displayFolder: Cartões
 		lineageTag: c5de3c64-8c99-547e-bb80-cd7cb5c24c72
 
@@ -124,7 +135,7 @@ table _Medidas
 					REMOVEFILTERS(vw_Indicadores_Mensal),
 					vw_Indicadores_Mensal[mes] = MesAlvo
 				)
-		formatString: "0.00""%"""
+		formatString: 0.00"%"
 		displayFolder: Cartões
 		lineageTag: 06bce4ff-590c-5d34-819f-fd748f96c1e1
 
@@ -153,7 +164,7 @@ table _Medidas
 				SELECTEDVALUE(vw_Indicadores_Mensal[dolar_medio]),
 				KEEPFILTERS(vw_Indicadores_Mensal[mes_fechado] = 1)
 			)
-		formatString: """R$ ""#,##0.00"
+		formatString: "R$ "#,##0.00
 		displayFolder: Gráficos
 		lineageTag: 424cba7f-bb32-5612-9c2b-b8c3033b227d
 
@@ -163,7 +174,7 @@ table _Medidas
 				SELECTEDVALUE(vw_Indicadores_Mensal[selic_meta]),
 				KEEPFILTERS(vw_Indicadores_Mensal[mes_fechado] = 1)
 			)
-		formatString: "0.00""%"""
+		formatString: 0.00"%"
 		displayFolder: Gráficos
 		lineageTag: 6c38cb17-454a-54df-910d-494a736df9cd
 
@@ -173,14 +184,13 @@ table _Medidas
 				SELECTEDVALUE(vw_Indicadores_Mensal[ipca_12m]),
 				KEEPFILTERS(vw_Indicadores_Mensal[mes_fechado] = 1)
 			)
-		formatString: "0.00""%"""
+		formatString: 0.00"%"
 		displayFolder: Gráficos
 		lineageTag: 1a0f3bab-24b8-5675-8c55-48323d131727
 
 	/// Repete o IPCA 12m só nos meses em que ele supera a Selic (juro real negativo). O destaque vem dos dados, sem datas fixas.
-	measure 'IPCA acima da Selic' =
-			IF([IPCA 12m (série)] > [Selic (série)], [IPCA 12m (série)])
-		formatString: "0.00""%"""
+	measure 'IPCA acima da Selic' = IF([IPCA 12m (série)] > [Selic (série)], [IPCA 12m (série)])
+		formatString: 0.00"%"
 		displayFolder: Gráficos
 		lineageTag: 2cf75092-f35b-5dcf-b22a-109150834eba
 

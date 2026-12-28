@@ -1,5 +1,5 @@
 {
-  "name": "Indicadores BCB",
+  "name": "tema_indicadores_bcb.json",
   "dataColors": [
     "#3B82F6",
     "#D5DAE1",
@@ -206,6 +206,30 @@
             },
             "transparency": 0
           }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#050507"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "outspace": [
+          {
+            "color": {
+              "solid": {
+                "color": "#050507"
+              }
+            },
+            "transparency": 0
+          }
         ],
         "outspacePane": [
           {
@@ -278,30 +302,6 @@
                 "color": "#1F242D"
               }
             }
-          }
-        ]
-      }
-    },
-    "page": {
-      "*": {
-        "background": [
-          {
-            "color": {
-              "solid": {
-                "color": "#050507"
-              }
-            },
-            "transparency": 0
-          }
-        ],
-        "outspace": [
-          {
-            "color": {
-              "solid": {
-                "color": "#050507"
-              }
-            },
-            "transparency": 0
           }
         ]
       }
@@ -428,18 +428,6 @@
               }
             },
             "transparency": 0
-          }
-        ],
-        "borderCustom": [
-          {
-            "$id": "default",
-            "show": true,
-            "borderWeight": 1,
-            "borderColor": {
-              "solid": {
-                "color": "#1F242D"
-              }
-            }
           }
         ],
         "background": [
