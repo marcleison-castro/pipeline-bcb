@@ -6,7 +6,7 @@ GO
 USE PipelineBCB
 GO
 
--- Script para criar as tabelas necessárias
+-- Cadastro das séries (código no SGS do Banco Central)
 CREATE TABLE Dim_Serie(
 	codigo_serie INT NOT NULL,
 	nome VARCHAR(100) NOT NULL,
@@ -15,6 +15,7 @@ CREATE TABLE Dim_Serie(
 	CONSTRAINT dim_serie_pk_codigo_serie PRIMARY KEY(codigo_serie)
 )
 
+-- Valores coletados: uma linha por série e data, sem repetição (chave primária)
 CREATE TABLE Fato_Indicador(
 	data DATE NOT NULL,
 	codigo_serie INT NOT NULL,
@@ -24,10 +25,9 @@ CREATE TABLE Fato_Indicador(
 	CONSTRAINT fato_indicador_codigo_serie_fk FOREIGN KEY (codigo_serie) REFERENCES Dim_Serie(codigo_serie)
 )
 
+-- Cadastrando as séries, necessário antes da carga por causa da chave estrangeira
 INSERT INTO Dim_Serie(codigo_serie, nome, periodicidade, unidade)
 VALUES
 	(1, 'Dólar comercial (venda)', 'Diária', 'R$/US$'),
 	(432, 'Selic meta (Copom)', 'Diária', '% a.a'),
 	(433, 'IPCA mensal', 'Mensal', '% a.m')
-
-SELECT codigo_serie, COUNT(*) FROM Fato_Indicador GROUP BY codigo_serie;

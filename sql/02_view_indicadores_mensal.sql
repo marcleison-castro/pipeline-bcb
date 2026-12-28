@@ -1,4 +1,10 @@
+-- Selecionando o banco
+USE PipelineBCB
+GO
+
+-- View usada pelo Power BI: uma linha por mês
 CREATE OR ALTER VIEW vw_Indicadores_Mensal AS
+-- Dólar diário; rn = 1 marca o último dia de cada mês
 WITH dolar_base AS (
 SELECT
 	DATEFROMPARTS(YEAR(data), MONTH(data), 1) as mes,
@@ -9,6 +15,7 @@ FROM
 	Fato_Indicador
 WHERE codigo_serie = 1
 ),
+-- Média e fechamento do dólar no mês
 dolar_mensal AS (
 SELECT
 	mes,
@@ -17,6 +24,7 @@ SELECT
 FROM dolar_base
 GROUP BY mes
 ),
+-- Selic diária; rn = 1 marca o último dia de cada mês
 selic_base AS (
 SELECT
 	DATEFROMPARTS(YEAR(data), MONTH(data), 1) as mes,
@@ -27,6 +35,7 @@ FROM
 	Fato_Indicador
 WHERE codigo_serie = 432
 ),
+-- Selic em vigor no fim do mês
 selic_mensal AS (
 SELECT
 	mes,
@@ -34,6 +43,7 @@ SELECT
 FROM selic_base
 GROUP BY mes
 ),
+-- IPCA do mês e acumulado em 12 meses (juros compostos, calculados com LOG e EXP)
 ipca_mensal AS (
 SELECT
 	DATEFROMPARTS(YEAR(data), MONTH(data), 1) AS mes,
@@ -46,6 +56,7 @@ FROM
 	Fato_Indicador
 WHERE codigo_serie = 433
 )
+-- Junta tudo por mês e calcula o juro real; mes_fechado = 0 no mês em andamento
 SELECT
 	dm.mes, 
 	dm.dolar_medio, 
