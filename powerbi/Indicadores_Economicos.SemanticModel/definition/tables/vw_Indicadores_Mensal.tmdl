@@ -3,7 +3,7 @@ table vw_Indicadores_Mensal
 
 	column mes
 		dataType: dateTime
-		formatString: Long Date
+		formatString: mmm/yyyy
 		lineageTag: ef070303-5ba9-457b-8346-978314b59fc4
 		summarizeBy: none
 		sourceColumn: mes

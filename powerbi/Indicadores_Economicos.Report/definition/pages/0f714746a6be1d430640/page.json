@@ -1,8 +1,20 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.2.0/schema.json",
   "name": "0f714746a6be1d430640",
-  "displayName": "Página 1",
+  "displayName": "Indicadores econômicos",
   "displayOption": "FitToPage",
   "height": 1080,
-  "width": 1920
+  "width": 1920,
+  "visualInteractions": [
+    {
+      "source": "a1c0d01a4f0000000012",
+      "target": "a1c0d01a4f0000000013",
+      "type": "NoFilter"
+    },
+    {
+      "source": "a1c0d01a4f0000000013",
+      "target": "a1c0d01a4f0000000012",
+      "type": "NoFilter"
+    }
+  ]
 }
