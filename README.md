@@ -65,6 +65,8 @@ Power BI (powerbi/Indicadores_Economicos.pbip)
 
 ## Modelo de dados
 
+![Modelo dimensional: fato, dimensão, relacionamento e grão de cada camada](docs/modelo_de_dados.png)
+
 - **`Dim_Serie`**: cadastro das séries (código, nome, periodicidade e unidade).
 - **`Fato_Indicador`**: um valor por série por data, com a data da carga preenchida pelo banco.
 - **`vw_Indicadores_Mensal`**: uma linha por mês, pronta para o Power BI.
