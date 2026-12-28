@@ -283,13 +283,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "_Medidas"
-                        }
-                      },
-                      "Property": "Cor Selic"
+                    "Literal": {
+                      "Value": "'#F2F4F7'"
                     }
                   }
                 }

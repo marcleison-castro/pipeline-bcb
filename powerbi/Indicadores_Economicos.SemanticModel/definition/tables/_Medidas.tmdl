@@ -194,58 +194,6 @@ table _Medidas
 		displayFolder: Gráficos
 		lineageTag: 2cf75092-f35b-5dcf-b22a-109150834eba
 
-	/// Cor da variação no cartão: verde na alta, vermelho na queda e cinza sem variação ou sem dado.
-	measure 'Cor Dólar' =
-			VAR Variacao = [Dólar Var 12m]
-			RETURN
-				SWITCH(
-					TRUE(),
-					Variacao > 0, "#22C55E",
-					Variacao < 0, "#F87171",
-					"#A3ABB8"
-				)
-		displayFolder: Cores
-		lineageTag: fbced413-09eb-5f29-9dc6-346502540bd7
-
-	/// Cor da variação no cartão: verde na alta, vermelho na queda e cinza sem variação ou sem dado.
-	measure 'Cor Selic' =
-			VAR Variacao = [Selic Var 12m]
-			RETURN
-				SWITCH(
-					TRUE(),
-					Variacao > 0, "#22C55E",
-					Variacao < 0, "#F87171",
-					"#A3ABB8"
-				)
-		displayFolder: Cores
-		lineageTag: b35014b6-3937-5f9f-9099-0803ad926013
-
-	/// Cor da variação no cartão: verde na alta, vermelho na queda e cinza sem variação ou sem dado.
-	measure 'Cor IPCA' =
-			VAR Variacao = [IPCA 12m Var 12m]
-			RETURN
-				SWITCH(
-					TRUE(),
-					Variacao > 0, "#22C55E",
-					Variacao < 0, "#F87171",
-					"#A3ABB8"
-				)
-		displayFolder: Cores
-		lineageTag: 61be49bf-48f3-57ef-a9a4-a75c569fff54
-
-	/// Cor da variação no cartão: verde na alta, vermelho na queda e cinza sem variação ou sem dado.
-	measure 'Cor Juro Real' =
-			VAR Variacao = [Juro Real Var 12m]
-			RETURN
-				SWITCH(
-					TRUE(),
-					Variacao > 0, "#22C55E",
-					Variacao < 0, "#F87171",
-					"#A3ABB8"
-				)
-		displayFolder: Cores
-		lineageTag: 8ec02ed0-8734-51e8-b3f5-edf9949b2b76
-
 	column Value
 		dataType: int64
 		isHidden

@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "a1c0d01a4f0000000011",
   "position": {
     "x": 40,
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "vw_Indicadores_Mensal.mes",
-              "nativeQueryRef": "mes"
+              "nativeQueryRef": "mes",
+              "active": true
             }
           ]
         }

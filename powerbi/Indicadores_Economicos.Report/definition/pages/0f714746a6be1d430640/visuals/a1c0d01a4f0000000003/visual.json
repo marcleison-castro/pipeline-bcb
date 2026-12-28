@@ -283,13 +283,8 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "_Medidas"
-                        }
-                      },
-                      "Property": "Cor IPCA"
+                    "Literal": {
+                      "Value": "'#F2F4F7'"
                     }
                   }
                 }
