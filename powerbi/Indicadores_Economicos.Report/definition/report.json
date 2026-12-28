@@ -9,6 +9,15 @@
         "page": "2.4.0"
       },
       "type": "SharedResources"
+    },
+    "customTheme": {
+      "name": "tema_indicadores_bcb.json",
+      "reportVersionAtImport": {
+        "visual": "2.16.0",
+        "report": "3.5.0",
+        "page": "2.4.0"
+      },
+      "type": "RegisteredResources"
     }
   },
   "objects": {
@@ -35,6 +44,17 @@
           "name": "Fluent2-CY26SU12",
           "path": "BaseThemes/Fluent2-CY26SU12.json",
           "type": "BaseTheme"
+        }
+      ]
+    },
+    {
+      "name": "RegisteredResources",
+      "type": "RegisteredResources",
+      "items": [
+        {
+          "name": "tema_indicadores_bcb.json",
+          "path": "tema_indicadores_bcb.json",
+          "type": "CustomTheme"
         }
       ]
     }

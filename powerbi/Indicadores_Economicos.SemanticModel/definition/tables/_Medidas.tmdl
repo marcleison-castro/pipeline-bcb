@@ -1,0 +1,201 @@
+/// Tabela só de medidas do painel. A coluna oculta existe apenas porque toda tabela precisa de uma.
+table _Medidas
+	lineageTag: 93a90d71-f870-56e7-b6d6-5c73c7d3e269
+
+	/// Último mês fechado (mes_fechado = 1). Ignora o filtro de datas para os cartões não mudarem com ele.
+	measure 'Mês Ref' =
+			CALCULATE(
+				MAX(vw_Indicadores_Mensal[mes]),
+				REMOVEFILTERS(vw_Indicadores_Mensal),
+				vw_Indicadores_Mensal[mes_fechado] = 1
+			)
+		formatString: mmm/yyyy
+		displayFolder: Referência
+		lineageTag: 09bf7faa-dd4d-5cd3-8d95-ef381614d91d
+
+	/// Mês de referência em texto, sempre em português, para identificar o mês no cartão.
+	measure 'Rótulo Mês Ref' =
+			FORMAT([Mês Ref], "mmm/yyyy", "pt-BR")
+		displayFolder: Referência
+		lineageTag: ab26886e-ebf2-5117-9167-5134c5233566
+
+	/// Dólar do último dia útil do mês de referência. SELECTEDVALUE lê uma única linha e evita somar meses.
+	measure 'Dólar Fechamento' =
+			VAR MesAlvo = [Mês Ref]
+			RETURN
+				CALCULATE(
+					SELECTEDVALUE(vw_Indicadores_Mensal[dolar_fechamento]),
+					REMOVEFILTERS(vw_Indicadores_Mensal),
+					vw_Indicadores_Mensal[mes] = MesAlvo
+				)
+		formatString: """R$ ""#,##0.00"
+		displayFolder: Cartões
+		lineageTag: abb16065-90bc-5d8a-9299-b9c62cd234c2
+
+	/// Variação percentual do dólar de fechamento contra o mesmo mês 12 meses antes. É um preço, por isso a variação é relativa.
+	measure 'Dólar Var 12m' =
+			VAR Atual = [Dólar Fechamento]
+			VAR MesAlvo = EDATE([Mês Ref], -12)
+			VAR Anterior =
+				CALCULATE(
+					SELECTEDVALUE(vw_Indicadores_Mensal[dolar_fechamento]),
+					REMOVEFILTERS(vw_Indicadores_Mensal),
+					vw_Indicadores_Mensal[mes] = MesAlvo
+				)
+			RETURN
+				IF(
+					NOT ISBLANK(Atual) && NOT ISBLANK(Anterior),
+					DIVIDE(Atual - Anterior, Anterior)
+				)
+		formatString: """▲ ""0.00%;""▼ ""0.00%;0.00%"
+		displayFolder: Cartões
+		lineageTag: 45986d83-82ee-5a37-8ff3-99b9a1607c09
+
+	/// Meta Selic em vigor no fim do mês de referência, em % ao ano.
+	measure 'Selic Meta' =
+			VAR MesAlvo = [Mês Ref]
+			RETURN
+				CALCULATE(
+					SELECTEDVALUE(vw_Indicadores_Mensal[selic_meta]),
+					REMOVEFILTERS(vw_Indicadores_Mensal),
+					vw_Indicadores_Mensal[mes] = MesAlvo
+				)
+		formatString: "0.00""%"""
+		displayFolder: Cartões
+		lineageTag: 089656f2-dce8-5b51-a0c4-976efe030123
+
+	/// Diferença da Selic contra 12 meses antes, em pontos percentuais. É uma taxa, por isso a variação é por subtração.
+	measure 'Selic Var 12m' =
+			VAR Atual = [Selic Meta]
+			VAR MesAlvo = EDATE([Mês Ref], -12)
+			VAR Anterior =
+				CALCULATE(
+					SELECTEDVALUE(vw_Indicadores_Mensal[selic_meta]),
+					REMOVEFILTERS(vw_Indicadores_Mensal),
+					vw_Indicadores_Mensal[mes] = MesAlvo
+				)
+			RETURN
+				IF(
+					NOT ISBLANK(Atual) && NOT ISBLANK(Anterior),
+					Atual - Anterior
+				)
+		formatString: """▲ ""0.00"" p.p."";""▼ ""0.00"" p.p."";0.00"" p.p."""
+		displayFolder: Cartões
+		lineageTag: dae6fa7e-9afd-5ff3-bd95-6b955ddba1da
+
+	/// IPCA acumulado em 12 meses no mês de referência. Fica vazio até o IPCA do mês ser carregado.
+	measure 'IPCA 12m' =
+			VAR MesAlvo = [Mês Ref]
+			RETURN
+				CALCULATE(
+					SELECTEDVALUE(vw_Indicadores_Mensal[ipca_12m]),
+					REMOVEFILTERS(vw_Indicadores_Mensal),
+					vw_Indicadores_Mensal[mes] = MesAlvo
+				)
+		formatString: "0.00""%"""
+		displayFolder: Cartões
+		lineageTag: c5de3c64-8c99-547e-bb80-cd7cb5c24c72
+
+	/// Diferença do IPCA acumulado contra 12 meses antes, em pontos percentuais. Vazia se faltar um dos dois valores.
+	measure 'IPCA 12m Var 12m' =
+			VAR Atual = [IPCA 12m]
+			VAR MesAlvo = EDATE([Mês Ref], -12)
+			VAR Anterior =
+				CALCULATE(
+					SELECTEDVALUE(vw_Indicadores_Mensal[ipca_12m]),
+					REMOVEFILTERS(vw_Indicadores_Mensal),
+					vw_Indicadores_Mensal[mes] = MesAlvo
+				)
+			RETURN
+				IF(
+					NOT ISBLANK(Atual) && NOT ISBLANK(Anterior),
+					Atual - Anterior
+				)
+		formatString: """▲ ""0.00"" p.p."";""▼ ""0.00"" p.p."";0.00"" p.p."""
+		displayFolder: Cartões
+		lineageTag: 92f88e67-f8e2-590b-a7d6-65cc75361c1c
+
+	/// Juro real calculado na view para o mês de referência. Fica vazio até o IPCA do mês ser carregado.
+	measure 'Juro Real' =
+			VAR MesAlvo = [Mês Ref]
+			RETURN
+				CALCULATE(
+					SELECTEDVALUE(vw_Indicadores_Mensal[juro_real]),
+					REMOVEFILTERS(vw_Indicadores_Mensal),
+					vw_Indicadores_Mensal[mes] = MesAlvo
+				)
+		formatString: "0.00""%"""
+		displayFolder: Cartões
+		lineageTag: 06bce4ff-590c-5d34-819f-fd748f96c1e1
+
+	/// Diferença do juro real contra 12 meses antes, em pontos percentuais. Vazia se faltar um dos dois valores.
+	measure 'Juro Real Var 12m' =
+			VAR Atual = [Juro Real]
+			VAR MesAlvo = EDATE([Mês Ref], -12)
+			VAR Anterior =
+				CALCULATE(
+					SELECTEDVALUE(vw_Indicadores_Mensal[juro_real]),
+					REMOVEFILTERS(vw_Indicadores_Mensal),
+					vw_Indicadores_Mensal[mes] = MesAlvo
+				)
+			RETURN
+				IF(
+					NOT ISBLANK(Atual) && NOT ISBLANK(Anterior),
+					Atual - Anterior
+				)
+		formatString: """▲ ""0.00"" p.p."";""▼ ""0.00"" p.p."";0.00"" p.p."""
+		displayFolder: Cartões
+		lineageTag: e08d8fe1-981c-51ee-be87-b6f7019edb75
+
+	/// Dólar médio de cada mês fechado. KEEPFILTERS exclui o mês em andamento e respeita o filtro de datas.
+	measure 'Dólar Médio (série)' =
+			CALCULATE(
+				SELECTEDVALUE(vw_Indicadores_Mensal[dolar_medio]),
+				KEEPFILTERS(vw_Indicadores_Mensal[mes_fechado] = 1)
+			)
+		formatString: """R$ ""#,##0.00"
+		displayFolder: Gráficos
+		lineageTag: 424cba7f-bb32-5612-9c2b-b8c3033b227d
+
+	/// Meta Selic de cada mês fechado, para o gráfico de linhas.
+	measure 'Selic (série)' =
+			CALCULATE(
+				SELECTEDVALUE(vw_Indicadores_Mensal[selic_meta]),
+				KEEPFILTERS(vw_Indicadores_Mensal[mes_fechado] = 1)
+			)
+		formatString: "0.00""%"""
+		displayFolder: Gráficos
+		lineageTag: 6c38cb17-454a-54df-910d-494a736df9cd
+
+	/// IPCA acumulado em 12 meses de cada mês fechado, para o gráfico de linhas.
+	measure 'IPCA 12m (série)' =
+			CALCULATE(
+				SELECTEDVALUE(vw_Indicadores_Mensal[ipca_12m]),
+				KEEPFILTERS(vw_Indicadores_Mensal[mes_fechado] = 1)
+			)
+		formatString: "0.00""%"""
+		displayFolder: Gráficos
+		lineageTag: 1a0f3bab-24b8-5675-8c55-48323d131727
+
+	/// Repete o IPCA 12m só nos meses em que ele supera a Selic (juro real negativo). O destaque vem dos dados, sem datas fixas.
+	measure 'IPCA acima da Selic' =
+			IF([IPCA 12m (série)] > [Selic (série)], [IPCA 12m (série)])
+		formatString: "0.00""%"""
+		displayFolder: Gráficos
+		lineageTag: 2cf75092-f35b-5dcf-b22a-109150834eba
+
+	column Value
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3c6453cd-10c3-5cad-ba28-1161e2be582b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Value]
+
+		annotation SummarizationSetBy = User
+
+	partition _Medidas = calculated
+		mode: import
+		source = {0}
+
