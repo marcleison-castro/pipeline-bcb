@@ -92,6 +92,8 @@ Uma página, com:
 
 As medidas DAX ficam numa tabela própria (`_Medidas`).
 
+O painel foi construído com apoio do Claude Code, a partir de uma especificação que eu escrevi: a pergunta de negócio, os indicadores e as regras de cada cartão. Cada número foi conferido contra a view no SQL Server. Foi nessa revisão que as variações dos cartões passaram a usar cores neutras, porque o verde para a alta do dólar sugeria algo bom para uma importadora.
+
 ## Como reproduzir
 
 ### Pré-requisitos
@@ -161,7 +163,7 @@ pipeline-bcb/
 
 ## Tecnologias
 
-Python (requests, pandas, pyodbc, logging) · SQL Server (T-SQL, CTEs, funções de janela) · Power BI (DAX, PBIP) · Git · Agendador de Tarefas do Windows
+Python (requests, pandas, pyodbc, logging) · SQL Server (T-SQL, CTEs, funções de janela) · Power BI (DAX, PBIP) · Claude Code · Git · Agendador de Tarefas do Windows
 
 ## Autor
 
