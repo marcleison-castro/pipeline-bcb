@@ -194,6 +194,57 @@ table _Medidas
 		displayFolder: Gráficos
 		lineageTag: 2cf75092-f35b-5dcf-b22a-109150834eba
 
+	/// Mês de referência do cartão da fatura, com o aviso de que o cálculo usa o dólar de fechamento (o gráfico usa a média).
+	measure 'Subtítulo Cartão Fatura' = [Rótulo Mês Ref] & ", pelo dólar de fechamento"
+		displayFolder: Referência
+		lineageTag: 341ffd9a-6b1b-4a2c-b18e-82317a36aa62
+
+	/// Custo em reais de uma fatura de US$ 100 mil pelo dólar de fechamento do mês de referência. Não inclui impostos, frete nem juros.
+	measure 'Custo Fatura' = 100000 * [Dólar Fechamento]
+		formatString: "R$ "#,##0
+		displayFolder: Cartões
+		lineageTag: f19bbc91-a9c1-49fd-8b92-991ddf6a0c75
+
+	/// O mesmo custo pelo dólar de fechamento de 12 meses antes do mês de referência.
+	measure 'Custo Fatura 12m Antes' =
+			VAR MesAlvo = EDATE([Mês Ref], -12)
+			RETURN
+				100000
+					* CALCULATE(
+						SELECTEDVALUE(vw_Indicadores_Mensal[dolar_fechamento]),
+						REMOVEFILTERS(vw_Indicadores_Mensal),
+						vw_Indicadores_Mensal[mes] = MesAlvo
+					)
+		formatString: "R$ "#,##0
+		displayFolder: Cartões
+		lineageTag: 50e12fab-d503-4446-a868-5b9b6b28b9dc
+
+	/// Diferença em reais entre o custo da fatura no mês de referência e 12 meses antes. Vazia se faltar um dos dois valores.
+	measure 'Custo Fatura Dif 12m' =
+			VAR Atual = [Custo Fatura]
+			VAR Anterior = [Custo Fatura 12m Antes]
+			RETURN
+				IF(
+					NOT ISBLANK(Atual) && NOT ISBLANK(Anterior),
+					Atual - Anterior
+				)
+		formatString: "▲ R$ "#,##0;"▼ R$ "#,##0;"R$ "#,##0
+		displayFolder: Cartões
+		lineageTag: 87dcaa3d-9f3f-42ce-8444-de0d6677ac03
+
+	/// Variação do custo da fatura em 12 meses, descontado o IPCA do período. Vazia se faltar o dólar ou o IPCA.
+	measure 'Custo Fatura Var Real 12m' =
+			VAR VarDolar = [Dólar Var 12m]
+			VAR Ipca = [IPCA 12m]
+			RETURN
+				IF(
+					NOT ISBLANK(VarDolar) && NOT ISBLANK(Ipca),
+					DIVIDE(1 + VarDolar, 1 + Ipca / 100) - 1
+				)
+		formatString: "▲ "0.00%;"▼ "0.00%;0.00%
+		displayFolder: Cartões
+		lineageTag: 2ea8589c-7401-4d7d-97be-491ab768e363
+
 	column Value
 		dataType: int64
 		isHidden

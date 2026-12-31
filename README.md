@@ -87,10 +87,13 @@ O mês em andamento aparece com a média parcial do dólar e, até a divulgaçã
 
 Uma página, com:
 
+- **custo de uma fatura de US$ 100 mil**, em reais, pelo dólar de fechamento do último mês fechado: o valor, a diferença em reais contra o mesmo mês do ano anterior e a **variação real**, descontado o IPCA em 12 meses: (1 + variação do dólar) ÷ (1 + IPCA 12 meses) − 1;
 - **cartões** do último mês fechado: dólar de fechamento, Selic meta, IPCA em 12 meses e juro real, cada um com a variação em relação ao mesmo mês do ano anterior;
 - **gráfico de linha do dólar médio**, com o histórico completo;
 - **gráfico de linha da Selic e do IPCA em 12 meses**, na mesma escala, em que a distância entre as linhas é o juro real;
 - **filtro de intervalo de datas** para os gráficos.
+
+Os cartões usam o dólar de **fechamento**, e o gráfico usa a **média** do mês. A escolha muda a leitura: em nov/2026, a variação real da fatura é de −0,73% pelo fechamento (o dólar subiu menos que a inflação) e de +1,18% pela média. O painel deixa explícito qual dólar cada visual usa.
 
 As medidas DAX ficam numa tabela própria (`_Medidas`).
 
@@ -161,6 +164,7 @@ pipeline-bcb/
 - **Revisões de valores antigos.** A carga incremental busca apenas datas novas. Se o Banco Central corrigir um valor já gravado, o pipeline não percebe.
 - **Séries novas.** Para incluir uma série, o código precisa ser cadastrado antes na `Dim_Serie`, por causa da chave estrangeira, e acrescentado em `src/config.py`.
 - **Relatório publicado.** O SQL Server é local e não há gateway. Por isso, um relatório publicado mostra os dados do dia da publicação. O banco continua sendo atualizado todos os dias pelo pipeline.
+- **Custo da fatura simplificado.** O cartão mostra só o efeito do câmbio: não inclui impostos, frete nem juros do financiamento, porque o custo real do crédito depende do spread que cada empresa paga ao banco. A variação real usa o IPCA, que mede preços ao consumidor, não necessariamente os preços praticados pela importadora.
 - **Execução local.** O agendamento depende de o computador estar ligado e com o usuário conectado. Execuções perdidas são recuperadas na execução seguinte.
 
 ## Tecnologias
